@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../services/medicine_api.dart';
 import '../../services/vet_api.dart' show ApiException;
@@ -139,10 +139,11 @@ class _MedicineCategoryScreenState extends State<MedicineCategoryScreen> {
       await MedicineApi.createCategory(categoryName);
       if (mounted) await _reload();
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(error.toString())));
+      }
     } finally {
       await Future<void>.delayed(const Duration(milliseconds: 300));
       controller.dispose();
@@ -177,12 +178,14 @@ class _MedicineCategoryScreenState extends State<MedicineCategoryScreen> {
     body: FutureBuilder<List<Map<String, dynamic>>>(
       future: _future,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting)
+        if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
             child: CircularProgressIndicator(color: _medicineGreen),
           );
-        if (snapshot.hasError)
+        }
+        if (snapshot.hasError) {
           return _message('មិនអាចទាញទិន្នន័យបាន', onRetry: _reload);
+        }
         final query = _search.text.trim().toLowerCase();
         final categories =
             (snapshot.data ?? <Map<String, dynamic>>[])
@@ -219,7 +222,7 @@ class _MedicineCategoryScreenState extends State<MedicineCategoryScreen> {
                   : ListView.separated(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       itemCount: categories.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
                       itemBuilder: (context, index) {
                         final entry = categories[index];
                         return InkWell(
@@ -301,17 +304,19 @@ class _InventoryScreenState extends State<InventoryScreen> {
     });
     try {
       final medicines = await MedicineApi.getMedicines();
-      if (mounted)
+      if (mounted) {
         setState(() {
           _medicines = medicines;
           _loading = false;
         });
+      }
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _error = error.toString();
           _loading = false;
         });
+      }
     }
   }
 
@@ -351,8 +356,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
     final rows = <Map<String, dynamic>>[];
     for (final medicine in _medicines) {
       if (_selectedMedicineId != null &&
-          medicine['_id']?.toString() != _selectedMedicineId)
+          medicine['_id']?.toString() != _selectedMedicineId) {
         continue;
+      }
       final batches = (medicine['batches'] as List? ?? const [])
           .whereType<Map>();
       if (batches.isEmpty) {
@@ -385,8 +391,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
       context,
       MaterialPageRoute(builder: (_) => const MedicineQrCodeScreen()),
     );
-    if (mounted && medicine != null)
+    if (mounted && medicine != null) {
       setState(() => _selectedMedicineId = medicine['_id']?.toString());
+    }
   }
 
   Future<void> _adjustStock({required bool receive}) async {
@@ -441,7 +448,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   ),
                   const SizedBox(height: 16),
                   DropdownButtonFormField<Map<String, dynamic>>(
-                    value: selected,
+                    initialValue: selected,
                     isExpanded: true,
                     decoration: InputDecoration(
                       labelText: 'ជ្រើសរើសថ្នាំ',
@@ -534,10 +541,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
       }
       if (mounted) await _load();
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(error.toString())));
+      }
     }
   }
 
@@ -898,7 +906,7 @@ class _MedicinePriceScreenState extends State<MedicinePriceScreen> {
           const SizedBox(height: 22),
           AnimatedBuilder(
             animation: Listenable.merge([_purchase, _selling]),
-            builder: (_, __) => Container(
+            builder: (_, _) => Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -986,15 +994,17 @@ class _MedicinePriceScreenState extends State<MedicinePriceScreen> {
       });
       if (mounted) Navigator.pop(context, true);
     } on ApiException catch (error) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(error.message)));
+      }
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(error.toString())));
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }

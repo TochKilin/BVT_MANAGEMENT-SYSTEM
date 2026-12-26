@@ -13,7 +13,7 @@ import 'package:bvt_management/screens/medicines/medicine_extra_screens.dart'
     show InventoryScreen;
 import 'package:bvt_management/screens/medicines/units_screen.dart';
 import 'package:bvt_management/screens/medicines/medicine_vaccine_catalog_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import '../quick_action/quick_action.dart';
@@ -1122,7 +1122,7 @@ class _RecordsPageState extends State<_RecordsPage> {
             const SizedBox(height: 10),
             Row(children: [
               Expanded(child: DropdownButtonFormField<String>(
-                value: _appointmentFilter,
+                initialValue: _appointmentFilter,
                 decoration: InputDecoration(labelText: 'តម្រង', border: OutlineInputBorder(borderRadius: BorderRadius.circular(13))),
                 items: const [
                   DropdownMenuItem(value: 'all', child: Text('ទាំងអស់')),
@@ -1133,7 +1133,7 @@ class _RecordsPageState extends State<_RecordsPage> {
               )),
               const SizedBox(width: 10),
               Expanded(child: DropdownButtonFormField<bool>(
-                value: _newestFirst,
+                initialValue: _newestFirst,
                 decoration: InputDecoration(labelText: 'តម្រៀបតាមថ្ងៃ', border: OutlineInputBorder(borderRadius: BorderRadius.circular(13))),
                 items: const [
                   DropdownMenuItem(value: true, child: Text('ថ្មីទៅចាស់')),
@@ -1307,10 +1307,11 @@ class _RecordsPageState extends State<_RecordsPage> {
                       );
                       if (mounted) await _load();
                     } on ApiException catch (error) {
-                      if (mounted)
+                      if (mounted) {
                         ScaffoldMessenger.of(
                           context,
                         ).showSnackBar(SnackBar(content: Text(error.message)));
+                      }
                     }
                   }
                 }

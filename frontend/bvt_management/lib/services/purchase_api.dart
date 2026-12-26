@@ -37,7 +37,7 @@ class PurchaseApi {
         'supplier_id': supplierId,
         'items': [{
           'product_type': productType,
-          if (medicineId != null) 'medicine_id': medicineId,
+          'medicine_id': ?medicineId,
           'product_name': productName,
           'quantity': quantity,
           'purchase_price': purchasePrice,

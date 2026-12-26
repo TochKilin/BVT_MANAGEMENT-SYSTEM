@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../home/Home_screen.dart';
 
 // Grid of shortcut cards
 class QuickActionsGrid extends StatelessWidget {

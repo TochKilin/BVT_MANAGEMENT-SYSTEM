@@ -27,13 +27,14 @@ class VaccinationController {
       final vaccination = VaccinationModel.fromMap(body);
       if (vaccination.ownerId.isEmpty ||
           vaccination.animalId.isEmpty ||
-          vaccination.vaccineName.isEmpty)
+          vaccination.vaccineName.isEmpty) {
         return Response.badRequest(
           body: jsonEncode({
             'error': 'owner_id, animal_id and vaccine_name are required',
           }),
           headers: _headers,
         );
+      }
       final result = await (await DatabaseService.getCollection(
         'vaccinations',
       )).insertOne(vaccination.toMap());

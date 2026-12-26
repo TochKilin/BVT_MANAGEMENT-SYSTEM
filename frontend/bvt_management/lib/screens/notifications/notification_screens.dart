@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../services/medicine_api.dart';
 
 const _notificationGreen = Color(0xFF008575);
@@ -261,7 +261,7 @@ class _NotificationRow extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: filledIcon ? color : color.withOpacity(.08),
+                color: filledIcon ? color : color.withValues(alpha: .08),
                 borderRadius: BorderRadius.circular(13),
               ),
               child: Icon(icon, color: filledIcon ? Colors.white : color, size: 26),

@@ -7,8 +7,9 @@ class MedicineApi {
 
   static Future<List<Map<String, dynamic>>> getMedicines() async {
     final res = await http.get(Uri.parse('${VetApi.baseUrl}/api/v1/medicines'));
-    if (res.statusCode != 200)
+    if (res.statusCode != 200) {
       throw ApiException(_msg(res.body, res.statusCode));
+    }
     return (jsonDecode(res.body) as List)
         .cast<Map>()
         .map((e) => Map<String, dynamic>.from(e))
@@ -19,8 +20,9 @@ class MedicineApi {
     final res = await http.get(
       Uri.parse('${VetApi.baseUrl}/api/v1/medicine-categories'),
     );
-    if (res.statusCode != 200)
+    if (res.statusCode != 200) {
       throw ApiException(_msg(res.body, res.statusCode));
+    }
     return (jsonDecode(res.body) as List)
         .cast<Map>()
         .map((item) => Map<String, dynamic>.from(item))
@@ -33,8 +35,9 @@ class MedicineApi {
       headers: const {'content-type': 'application/json'},
       body: jsonEncode({'name': name.trim()}),
     );
-    if (res.statusCode < 200 || res.statusCode >= 300)
+    if (res.statusCode < 200 || res.statusCode >= 300) {
       throw ApiException(_msg(res.body, res.statusCode));
+    }
   }
 
   static Future<Map<String, dynamic>> createMedicine({
@@ -85,8 +88,9 @@ class MedicineApi {
       }),
     );
     if (res.statusCode == 409) throw ApiException('Vanarity have already');
-    if (res.statusCode < 200 || res.statusCode >= 300)
+    if (res.statusCode < 200 || res.statusCode >= 300) {
       throw ApiException(_msg(res.body, res.statusCode));
+    }
     final decoded = jsonDecode(res.body) as Map<String, dynamic>;
     return Map<String, dynamic>.from(decoded['data'] ?? {});
   }
@@ -100,8 +104,9 @@ class MedicineApi {
       headers: const {'content-type': 'application/json'},
       body: jsonEncode(data),
     );
-    if (res.statusCode < 200 || res.statusCode >= 300)
+    if (res.statusCode < 200 || res.statusCode >= 300) {
       throw ApiException(_msg(res.body, res.statusCode));
+    }
   }
 
   static Future<void> addBatch({
@@ -129,8 +134,9 @@ class MedicineApi {
           'supplier_id': supplierId,
       }),
     );
-    if (res.statusCode < 200 || res.statusCode >= 300)
+    if (res.statusCode < 200 || res.statusCode >= 300) {
       throw ApiException(_msg(res.body, res.statusCode));
+    }
   }
 
   static Future<void> stockOut({
@@ -151,8 +157,9 @@ class MedicineApi {
     final res = await http.delete(
       Uri.parse('${VetApi.baseUrl}/api/v1/medicines/$id'),
     );
-    if (res.statusCode < 200 || res.statusCode >= 300)
+    if (res.statusCode < 200 || res.statusCode >= 300) {
       throw ApiException(_msg(res.body, res.statusCode));
+    }
   }
 
   static int quantityOf(Map<String, dynamic> medicine) {

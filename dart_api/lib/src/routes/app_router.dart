@@ -57,12 +57,24 @@ class AppRouter {
     router.post('/api/v1/owners', _ownerController.create);
     router.put('/api/v1/owners/<id>', _ownerController.update);
     router.delete('/api/v1/owners/<id>', _ownerController.delete);
-    router.put('/api/v1/owners/<ownerId>/animals/<animalId>', _ownerController.updateAnimal);
-    router.delete('/api/v1/owners/<ownerId>/animals/<animalId>', _ownerController.deleteAnimal);
+    router.put(
+      '/api/v1/owners/<ownerId>/animals/<animalId>',
+      _ownerController.updateAnimal,
+    );
+    router.delete(
+      '/api/v1/owners/<ownerId>/animals/<animalId>',
+      _ownerController.deleteAnimal,
+    );
     //Medicine
     router.get('/api/v1/medicines', _medicineController.getAll);
-    router.get('/api/v1/medicine-categories', _medicineCategoryController.getAll);
-    router.post('/api/v1/medicine-categories', _medicineCategoryController.create);
+    router.get(
+      '/api/v1/medicine-categories',
+      _medicineCategoryController.getAll,
+    );
+    router.post(
+      '/api/v1/medicine-categories',
+      _medicineCategoryController.create,
+    );
     router.get('/api/v1/units', _unitController.getAll);
     router.post('/api/v1/units', _unitController.create);
     router.delete('/api/v1/units/<id>', _unitController.delete);
@@ -74,7 +86,7 @@ class AppRouter {
     router.post('/api/v1/records', _recordController.create);
     router.put('/api/v1/records/<id>', _recordController.update);
     router.delete('/api/v1/records/<id>', _recordController.delete);
-    // Home 
+    // Home
     router.get('/api/v1/dashboard/summary', _dashboardController.summary);
     router.get('/api/v1/reports/summary', _reportController.summary);
     // Vaccination
@@ -96,15 +108,26 @@ class AppRouter {
     // Purchase
     router.get('/api/v1/purchases', _purchaseController.getAll);
     router.post('/api/v1/purchases', _purchaseController.create);
-    router.put('/api/v1/purchases/<id>/items/<index>/image', _purchaseController.updateItemImage);
+    router.put(
+      '/api/v1/purchases/<id>/items/<index>/image',
+      _purchaseController.updateItemImage,
+    );
     router.post('/api/v1/sales', _salesController.create);
+    router.get('/api/v1/sales/bakong/config', _salesController.bakongConfig);
+    router.post(
+      '/api/v1/sales/bakong/check',
+      _salesController.checkBakongPayment,
+    );
     router.get('/api/v1/prescriptions', _prescriptionController.getAll);
     router.post('/api/v1/prescriptions', _prescriptionController.create);
     // Medicines
     router.get('/api/v1/medicines/<id>', _medicineController.getById);
     router.put('/api/v1/medicines/<id>', _medicineController.update);
     router.post('/api/v1/medicines/<id>/batches', _medicineController.addBatch);
-    router.post('/api/v1/medicines/<id>/stock-out', _medicineController.stockOut);
+    router.post(
+      '/api/v1/medicines/<id>/stock-out',
+      _medicineController.stockOut,
+    );
     return router;
   }
 }

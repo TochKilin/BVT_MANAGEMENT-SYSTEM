@@ -1,9 +1,8 @@
 import 'dart:convert';
-import 'package:bvt_management/screens/home/Home_screen.dart';
 import 'package:bvt_management/services/medicine_api.dart';
 import 'package:bvt_management/services/unit_api.dart';
 import 'package:bvt_management/screens/medicines/medicine_extra_screens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../services/supplyer.dart';
@@ -565,7 +564,7 @@ class _MedicineCard extends StatelessWidget {
 
   Widget _imageBox(BuildContext context, String image, bool isLow) {
     final accent = isLow ? const Color(0xFF0E6B5C) : const Color(0xFF0E6B5C);
-    final tint = accent.withOpacity(0.15);
+    final tint = accent.withValues(alpha: 0.15);
 
     if (image.isEmpty) {
       return Container(
@@ -1006,7 +1005,7 @@ class _MedicineFormState extends State<_MedicineForm> {
   Widget _unitDropdown() => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: DropdownButtonFormField<String>(
-      value: _units.contains(_unit.text) ? _unit.text : null,
+      initialValue: _units.contains(_unit.text) ? _unit.text : null,
       isExpanded: true,
       decoration: const InputDecoration(labelText: 'ខ្នាត *', border: OutlineInputBorder()),
       items: _units.map((unit) => DropdownMenuItem(value: unit, child: Text(unit))).toList(),

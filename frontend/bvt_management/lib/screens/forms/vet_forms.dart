@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../services/vet_api.dart';
 import '../../services/unit_api.dart';
@@ -138,11 +138,13 @@ class _VetFormState extends State<_VetForm> {
     try {
       final units = await UnitApi.getUnits();
       final names = units.where((unit) => unit['type'] == type).map((unit) => unit['name'].toString()).toList();
-      if (mounted) setState(() {
+      if (mounted) {
+        setState(() {
         _units = names;
         if (_selectedUnit.isEmpty && names.isNotEmpty) _selectedUnit = type == 'vaccine' && names.contains('ml') ? 'ml' : names.first;
         if (_selectedUnit.isNotEmpty && !_units.contains(_selectedUnit)) _units.add(_selectedUnit);
       });
+      }
     } catch (error) {
       if (mounted) _snack('មិនអាចទាញបញ្ជីខ្នាតបាន៖ $error');
     } finally {
@@ -421,7 +423,7 @@ class _VetFormState extends State<_VetForm> {
   Widget _unitDropdown() => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: DropdownButtonFormField<String>(
-      value: _units.contains(_selectedUnit) ? _selectedUnit : null,
+      initialValue: _units.contains(_selectedUnit) ? _selectedUnit : null,
       isExpanded: true,
       decoration: const InputDecoration(labelText: 'ខ្នាត *', border: OutlineInputBorder()),
       items: _units.map((unit) => DropdownMenuItem(value: unit, child: Text(unit))).toList(),

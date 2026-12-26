@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../services/medicine_api.dart';
 import '../../services/purchase_api.dart';
 
@@ -136,7 +136,7 @@ class _MedicineVaccineCatalogScreenState extends State<MedicineVaccineCatalogScr
     try {
       final encoded = raw.contains(',') ? raw.split(',').last : raw;
       return Image.memory(base64Decode(encoded), fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => fallback());
+          errorBuilder: (_, _, _) => fallback());
     } catch (_) { return fallback(); }
   }
 

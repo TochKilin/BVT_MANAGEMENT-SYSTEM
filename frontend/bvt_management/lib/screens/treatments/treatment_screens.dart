@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../services/vet_api.dart';
 
 const _treatmentGreen = Color(0xFF008674);
@@ -15,11 +15,11 @@ class _TreatmentListScreenState extends State<TreatmentListScreen> {
   void initState() { super.initState(); _records = _loadRecords(); }
   Future<List<Map<String, dynamic>>> _loadRecords() async {
     final result = await Future.wait([VetApi.getMedicalRecords(), VetApi.getPatients()]);
-    final owners = result[1] as List<Map<String, dynamic>>;
+    final owners = result[1];
     final ownerById = <String, Map<String, dynamic>>{
       for (final owner in owners) owner['_id']?.toString() ?? '': owner,
     };
-    return (result[0] as List<Map<String, dynamic>>).map((record) {
+    return result[0].map((record) {
       final owner = ownerById[record['owner_id']?.toString() ?? ''];
       final animals = (owner?['animals'] as List? ?? const []).whereType<Map>();
       Map? animal;
@@ -67,7 +67,7 @@ class _TreatmentListScreenState extends State<TreatmentListScreen> {
         child: ListView.separated(
           padding: const EdgeInsets.all(18),
           itemCount: rows.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 12),
+          separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, index) => _TreatmentCard(
             record: rows[index],
             onTap: () => Navigator.push(
@@ -310,7 +310,7 @@ class _CreateTreatmentScreenState extends State<CreateTreatmentScreen> {
     const SizedBox(height: 24), SizedBox(height: 54, child: FilledButton(onPressed: _saving ? null : _save, style: FilledButton.styleFrom(backgroundColor: _treatmentGreen, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: _saving ? const CircularProgressIndicator(color: Colors.white) : const Text('រក្សាទុកការព្យាបាល', style: TextStyle(fontWeight: FontWeight.w700)))),
   ])));
 
-  Widget _drop<T extends Map<String, dynamic>>(String label, T? value, List<T> options, String Function(T) title, ValueChanged<T?> onChanged, {bool required = true}) => DropdownButtonFormField<T>(value: value, isExpanded: true, decoration: _decoration(label), hint: Text(label), items: options.map((item) => DropdownMenuItem<T>(value: item, child: Text(title(item), overflow: TextOverflow.ellipsis))).toList(), onChanged: onChanged, validator: (v) => required && v == null ? 'សូមជ្រើសរើស$label' : null);
+  Widget _drop<T extends Map<String, dynamic>>(String label, T? value, List<T> options, String Function(T) title, ValueChanged<T?> onChanged, {bool required = true}) => DropdownButtonFormField<T>(initialValue: value, isExpanded: true, decoration: _decoration(label), hint: Text(label), items: options.map((item) => DropdownMenuItem<T>(value: item, child: Text(title(item), overflow: TextOverflow.ellipsis))).toList(), onChanged: onChanged, validator: (v) => required && v == null ? 'សូមជ្រើសរើស$label' : null);
   Widget _input(String label, TextEditingController controller, {bool required = true, int lines = 1, String? hint}) => TextFormField(controller: controller, maxLines: lines, decoration: _decoration(label).copyWith(hintText: hint), validator: (value) => required && (value == null || value.trim().isEmpty) ? 'សូមបំពេញ$label' : null);
   InputDecoration _decoration(String label) => InputDecoration(labelText: label, contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15), border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFD8D8D8))), focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: _treatmentGreen, width: 1.5)));
   Future<void> _save() async {

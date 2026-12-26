@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../models/cart_item.dart';
 import '../../services/vet_api.dart';
 import 'cart_screen.dart';
@@ -43,23 +43,36 @@ class _SalesPosScreenState extends State<SalesPosScreen> {
     }
   }
 
-  List<Map<String, dynamic>> get _lots {
+  List<Map<String, dynamic>> get _inStockMedicines {
     final query = _search.text.trim().toLowerCase();
-    final lots = <Map<String, dynamic>>[];
-    for (final medicine in _medicines) {
-      final batches = (medicine['batches'] as List? ?? const [])
-          .whereType<Map>();
-      for (final raw in batches) {
-        final batch = Map<String, dynamic>.from(raw);
-        final label =
-            '${medicine['name'] ?? ''} ${medicine['generic_name'] ?? ''} ${batch['batch_number'] ?? ''}'
-                .toLowerCase();
-        if (label.contains(query) && (batch['quantity'] as num? ?? 0) > 0) {
-          lots.add({'medicine': medicine, 'batch': batch});
-        }
-      }
-    }
-    return lots;
+    return _medicines.where((medicine) {
+      final label =
+          '${medicine['name'] ?? ''} ${medicine['generic_name'] ?? ''}'
+              .toLowerCase();
+      return label.contains(query) && _availableBatches(medicine).isNotEmpty;
+    }).toList();
+  }
+
+  List<Map<String, dynamic>> _availableBatches(Map<String, dynamic> medicine) {
+    final batches = (medicine['batches'] as List? ?? const [])
+        .whereType<Map>()
+        .map((raw) => Map<String, dynamic>.from(raw))
+        .where((batch) {
+          final expiry = DateTime.tryParse(
+            batch['expiry_date']?.toString() ?? '',
+          );
+          return (batch['quantity'] as num? ?? 0) > 0 &&
+              (expiry == null || !expiry.isBefore(DateTime.now()));
+        })
+        .toList();
+    batches.sort((a, b) {
+      final aExpiry = DateTime.tryParse(a['expiry_date']?.toString() ?? '');
+      final bExpiry = DateTime.tryParse(b['expiry_date']?.toString() ?? '');
+      if (aExpiry == null) return bExpiry == null ? 0 : 1;
+      if (bExpiry == null) return -1;
+      return aExpiry.compareTo(bExpiry);
+    });
+    return batches;
   }
 
   void _add(Map<String, dynamic> medicine, Map<String, dynamic> batch) {
@@ -95,6 +108,26 @@ class _SalesPosScreenState extends State<SalesPosScreen> {
     }
   }
 
+  void _addFromMedicine(Map<String, dynamic> medicine) {
+    final medicineId = medicine['_id']?.toString();
+    if (medicineId == null) return;
+    for (final batch in _availableBatches(medicine)) {
+      final batchId = batch['_id']?.toString();
+      if (batchId == null) continue;
+      final existing = _cart
+          .where((item) => item.batchId == batchId)
+          .firstOrNull;
+      if (existing != null && existing.quantity >= existing.stock) continue;
+      _add(medicine, batch);
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('ស្តុក ${medicine['name'] ?? 'ថ្នាំ'} មិនគ្រប់ទេ'),
+      ),
+    );
+  }
+
   Future<void> _openCart() async {
     if (_cart.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -124,7 +157,7 @@ class _SalesPosScreenState extends State<SalesPosScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final lots = _lots;
+    final medicines = _inStockMedicines;
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -176,7 +209,7 @@ class _SalesPosScreenState extends State<SalesPosScreen> {
                     ),
                   ),
                   Text(
-                    '${lots.length} មុខ',
+                    '${medicines.length} មុខ',
                     style: const TextStyle(
                       color: Color(0xFF008575),
                       fontWeight: FontWeight.w600,
@@ -205,12 +238,12 @@ class _SalesPosScreenState extends State<SalesPosScreen> {
                         ],
                       ),
                     )
-                  : lots.isEmpty
+                  : medicines.isEmpty
                   ? const Center(child: Text('មិនមានថ្នាំក្នុងស្តុក'))
                   : ListView.builder(
                       padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-                      itemCount: lots.length,
-                      itemBuilder: (_, i) => _lotCard(lots[i]),
+                      itemCount: medicines.length,
+                      itemBuilder: (_, i) => _medicineCard(medicines[i]),
                     ),
             ),
             if (_cart.isNotEmpty) _cartFooter(),
@@ -220,15 +253,18 @@ class _SalesPosScreenState extends State<SalesPosScreen> {
     );
   }
 
-  Widget _lotCard(Map<String, dynamic> lot) {
-    final medicine = lot['medicine'] as Map<String, dynamic>;
-    final batch = lot['batch'] as Map<String, dynamic>;
+  Widget _medicineCard(Map<String, dynamic> medicine) {
+    final batches = _availableBatches(medicine);
+    final batch = batches.first;
     final price =
         (batch['selling_price'] as num? ??
                 medicine['selling_price'] as num? ??
                 0)
             .toDouble();
-    final qty = (batch['quantity'] as num? ?? 0).toInt();
+    final qty = batches.fold<int>(
+      0,
+      (sum, batch) => sum + (batch['quantity'] as num? ?? 0).toInt(),
+    );
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(15),
@@ -285,7 +321,7 @@ class _SalesPosScreenState extends State<SalesPosScreen> {
           ),
           const SizedBox(width: 12),
           IconButton.filled(
-            onPressed: () => _add(medicine, batch),
+            onPressed: () => _addFromMedicine(medicine),
             icon: const Icon(Icons.add),
             tooltip: 'បន្ថែមទៅកន្ត្រក',
             style: IconButton.styleFrom(

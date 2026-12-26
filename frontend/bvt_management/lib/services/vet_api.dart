@@ -116,15 +116,17 @@ class VetApi {
     final response = await http.get(
       Uri.parse('$baseUrl/api/v1/dashboard/summary'),
     );
-    if (response.statusCode != 200)
+    if (response.statusCode != 200) {
       throw ApiException(_message(response.body, response.statusCode));
+    }
     return Map<String, dynamic>.from(jsonDecode(response.body) as Map);
   }
 
   static Future<List<Map<String, dynamic>>> _getList(String path) async {
     final response = await http.get(Uri.parse('$baseUrl$path'));
-    if (response.statusCode != 200)
+    if (response.statusCode != 200) {
       throw ApiException(_message(response.body, response.statusCode));
+    }
     return (jsonDecode(response.body) as List)
         .cast<Map>()
         .map((item) => Map<String, dynamic>.from(item))

@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:image_picker/image_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../services/medicine_api.dart';
 import '../../services/purchase_api.dart';
 import '../../services/supplyer.dart';
@@ -155,7 +155,7 @@ class _InboundPurchaseScreenState extends State<InboundPurchaseScreen> {
                   const SizedBox(height: 20),
                   if (widget.initialType != 'vaccine') ...[
                     DropdownButtonFormField<String>(
-                      value: _type,
+                      initialValue: _type,
                       decoration: const InputDecoration(labelText: 'ប្រភេទទំនិញ', border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(10)))),
                       items: const [
                         DropdownMenuItem(value: 'medicine', child: Text('ថ្នាំ')),
@@ -171,7 +171,7 @@ class _InboundPurchaseScreenState extends State<InboundPurchaseScreen> {
                     const SizedBox(height: 14),
                   ],
                   DropdownButtonFormField<String>(
-                    value: _supplierId,
+                    initialValue: _supplierId,
                     decoration: const InputDecoration(labelText: 'អ្នកផ្គត់ផ្គង់ *', border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(10)))),
                     items: _suppliers.map((item) => DropdownMenuItem(
                       value: item['_id']?.toString(),
@@ -183,7 +183,7 @@ class _InboundPurchaseScreenState extends State<InboundPurchaseScreen> {
                   const SizedBox(height: 14),
                   if (_type == 'medicine')
                     DropdownButtonFormField<String>(
-                      value: _medicineId,
+                      initialValue: _medicineId,
                       decoration: const InputDecoration(labelText: 'ថ្នាំ *', border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(10)))),
                       items: _medicines.map((item) => DropdownMenuItem(
                         value: item['_id']?.toString(),
@@ -232,7 +232,7 @@ class _InboundPurchaseScreenState extends State<InboundPurchaseScreen> {
                   if (_type == 'medicine' && _medicineId != null) ...[
                     const SizedBox(height: 8),
                     DropdownButtonFormField<String>(
-                      value: _medicineUnits.contains(_medicineUnit) ? _medicineUnit : null,
+                      initialValue: _medicineUnits.contains(_medicineUnit) ? _medicineUnit : null,
                       decoration: const InputDecoration(labelText: 'ខ្នាតថ្នាំ *', border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(10)))),
                       items: _medicineUnits.map((unit) => DropdownMenuItem(value: unit, child: Text(unit))).toList(),
                       onChanged: (value) => setState(() => _medicineUnit = value),
@@ -241,7 +241,7 @@ class _InboundPurchaseScreenState extends State<InboundPurchaseScreen> {
                   ] else if (_type == 'vaccine') ...[
                     const SizedBox(height: 14),
                     DropdownButtonFormField<String>(
-                      value: _vaccineUnits.contains(_vaccineUnit) ? _vaccineUnit : null,
+                      initialValue: _vaccineUnits.contains(_vaccineUnit) ? _vaccineUnit : null,
                       decoration: const InputDecoration(labelText: 'ខ្នាតវ៉ាក់សាំង *', border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(10)))),
                       items: _vaccineUnits.map((unit) => DropdownMenuItem(value: unit, child: Text(unit))).toList(),
                       onChanged: (value) => setState(() => _vaccineUnit = value),
